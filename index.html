@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Noël Royale — Christmas Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & LUXURY CHRISTMAS THEME
+       ========================================================================= */
+    :root {
+      --forest-night: #0c1713;
+      --forest-deep: #113226;
+      --forest-rich: #184635;
+      --burgundy-deep: #43101a;
+      --burgundy-rich: #6f1929;
+      --gold-bright: #f4dc95;
+      --gold-champagne: #e5c36b;
+      --gold-warm: #c69c3c;
+      --gold-dim: rgba(229, 195, 107, 0.34);
+
+      --cream-bg: #f8f2e4;
+      --cream-card: #fcf7ec;
+      --cream-card-hover: #fffdf8;
+      --cream-border: rgba(198, 156, 60, 0.45);
+
+      --ink-dark: #18221d;
+      --ink-muted: #55615a;
+      --ink-light: #fcf7ec;
+      --ink-light-muted: rgba(252, 247, 236, 0.78);
+
+      --shadow-card: 0 6px 18px rgba(7, 16, 12, 0.24), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+      --shadow-card-hover: 0 12px 26px rgba(7, 16, 12, 0.36), 0 0 16px rgba(229, 195, 107, 0.28);
+      --shadow-stage: 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 24px rgba(229, 195, 107, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 26px;
+      --sq-radius: 14px;
+
+      /* Mobile-first square dimensions (fits 1 left + extra stand + center aisle + 1 right cleanly) */
+      --sq-size: 72px;
+      --sq-gap: 8px;
+      /* 1 vertical step = square height + label (~16px) + vertical gap */
+      --sq-step: calc(var(--sq-size) + 16px + var(--sq-gap));
+
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-editorial: "Cormorant Garamond", Georgia, serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      color: var(--ink-light);
+      background-color: var(--forest-night);
+      background-image:
+        radial-gradient(circle at 50% -6%, rgba(229, 195, 107, 0.18) 0%, transparent 46%),
+        radial-gradient(circle at 12% 22%, rgba(111, 25, 41, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 88% 28%, rgba(24, 70, 53, 0.45) 0%, transparent 45%),
+        linear-gradient(180deg, #0b1612 0%, #10261e 48%, #0b1410 100%);
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.45;
+    }
+
+    /* Subtle festive starlight & garland aura */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 18% 14%, rgba(244, 220, 149, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(244, 220, 149, 0.45), transparent),
+        radial-gradient(2px 2px at 42% 9%, rgba(255, 250, 230, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 64% 34%, rgba(244, 220, 149, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 28% 52%, rgba(244, 220, 149, 0.3), transparent);
+      opacity: 0.85;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* =========================================================================
+       SNOW CANVAS & TOP FAIRY LIGHTS
+       ========================================================================= */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .fairy-lights-wrap {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      overflow: hidden;
+      padding: 6px 0 2px;
+      pointer-events: none;
+    }
+
+    .fairy-wire {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      width: 112%;
+      margin-left: -6%;
+      border-top: 1.5px solid rgba(229, 195, 107, 0.35);
+      border-radius: 50%;
+      height: 22px;
+      position: relative;
+    }
+
+    .fairy-bulb {
+      width: 7px;
+      height: 10px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: -1px;
+      position: relative;
+      animation: bulbGlow 3.2s ease-in-out infinite;
+    }
+
+    .fairy-bulb::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 3px;
+      background: #2a2419;
+      border-radius: 1px;
+    }
+
+    .fairy-bulb:nth-child(3n + 1) {
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px rgba(244, 220, 149, 0.85), 0 3px 12px rgba(244, 220, 149, 0.45);
+      animation-delay: 0s;
+    }
+
+    .fairy-bulb:nth-child(3n + 2) {
+      background: #ff6b7a;
+      box-shadow: 0 0 10px rgba(255, 107, 122, 0.75), 0 3px 12px rgba(186, 36, 56, 0.45);
+      animation-delay: 1.05s;
+    }
+
+    .fairy-bulb:nth-child(3n) {
+      background: #8be3b5;
+      box-shadow: 0 0 10px rgba(139, 227, 181, 0.7), 0 3px 12px rgba(46, 158, 107, 0.4);
+      animation-delay: 2.1s;
+    }
+
+    @keyframes bulbGlow {
+      0%, 100% {
+        opacity: 0.95;
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        opacity: 0.48;
+        transform: translateY(1px) scale(0.92);
+      }
+    }
+
+    /* =========================================================================
+       APP SHELL & HEADER
+       ========================================================================= */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 10px 44px;
+    }
+
+    .brand-header {
+      text-align: center;
+      padding: 6px 8px 16px;
+    }
+
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-champagne);
+      background: rgba(17, 50, 38, 0.72);
+      border: 1px solid var(--gold-dim);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 6.2vw, 2.85rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--cream-card);
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-title span {
+      color: var(--gold-bright);
+      font-style: italic;
+      font-family: var(--font-editorial);
+      font-size: 1.12em;
+    }
+
+    .brand-subtitle {
+      margin: 6px auto 0;
+      max-width: 520px;
+      font-size: 0.8125rem;
+      color: var(--ink-light-muted);
+    }
+
+    /* =========================================================================
+       VIEW TRANSITIONS
+       ========================================================================= */
+    .view-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.32s var(--ease-lux), transform 0.32s var(--ease-lux);
+    }
+
+    .view-section.is-active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      animation: viewReveal 0.35s var(--ease-lux) both;
+    }
+
+    @keyframes viewReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================================================
+       MAIN VENUE MAP CONTAINER
+       ========================================================================= */
+    .map-frame {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(17, 50, 38, 0.88) 0%, rgba(13, 33, 25, 0.94) 55%, rgba(22, 16, 18, 0.95) 100%);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: var(--radius-xl);
+      padding: 14px 8px 16px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      overflow: hidden;
+    }
+
+    /* Subtle gold corner accents */
+    .map-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: calc(var(--radius-xl) - 5px);
+      border: 1px solid rgba(229, 195, 107, 0.14);
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       SYMMETRICAL VENUE ARENA: LEFT (13: B1-B13) + EXTRA STEP | CENTER AISLE | RIGHT (13: A1-A13)
+       ========================================================================= */
+    .venue-arena {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: var(--sq-size) var(--sq-size) minmax(12px, 1fr) var(--sq-size);
+      align-items: start;
+      gap: 6px;
+      width: 100%;
+      padding-top: var(--sq-step);
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sq-gap);
+      align-items: center;
+    }
+
+    /* Extra vertical column right next to Meet Up (first stand in left column), shifted 1 step higher */
+    .extra-side-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: calc(-1 * var(--sq-step));
+    }
+
+    /* Center aisle between Left 13 (+ extra) and Right 13 */
+    .center-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: stretch;
+      height: 100%;
+      min-height: 100%;
+      padding: 4px 2px;
+      position: relative;
+    }
+
+    .center-promenade {
+      width: 100%;
+      flex: 1;
+      min-height: 220px;
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(180deg, rgba(229, 195, 107, 0.08) 0%, rgba(229, 195, 107, 0.03) 50%, rgba(111, 25, 41, 0.12) 100%);
+      border: 1px dashed rgba(229, 195, 107, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 4px;
+      text-align: center;
+    }
+
+    .center-promenade span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 0.875rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(244, 220, 149, 0.45);
+      user-select: none;
+    }
+
+    .promenade-line {
+      width: 1px;
+      flex: 1;
+      margin: 10px 0;
+      background: linear-gradient(180deg, transparent, rgba(229, 195, 107, 0.35), transparent);
+    }
+
+    /* =========================================================================
+       RESTAURANT SLOT: FULL-SIZE LOGO SQUARE + NAME DIRECTLY UNDERNEATH
+       ========================================================================= */
+    .restaurant-slot {
+      width: var(--sq-size);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .restaurant-square {
+      width: var(--sq-size);
+      height: var(--sq-size);
+      min-width: var(--sq-size);
+      min-height: var(--sq-size);
+      background: linear-gradient(175deg, var(--cream-card-hover) 0%, var(--cream-card) 100%);
+      border: 1px solid var(--cream-border);
+      border-radius: var(--sq-radius);
+      box-shadow: var(--shadow-card);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        transform 0.24s var(--ease-lux),
+        box-shadow 0.24s var(--ease-lux),
+        border-color 0.24s var(--ease-lux);
+      overflow: hidden;
+    }
+
+    .restaurant-slot:hover .restaurant-square {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--gold-champagne);
+    }
+
+    .restaurant-slot:active .restaurant-square {
+      transform: scale(0.97);
+    }
+
+    .sq-logo-slot {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sq-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sq-fallback-crest {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+      background: linear-gradient(135deg, var(--forest-deep) 0%, var(--burgundy-rich) 100%);
+      border: 1px solid rgba(229, 195, 107, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .sq-name {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink-light);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 2px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    /* =========================================================================
+       BOTTOM SECTION: FULL-WIDTH STAGE + RIGHT-SIDE EVENTS & SECOND FLOOR
+       ========================================================================= */
+    .bottom-stage-zone {
+      position: relative;
+      z-index: 2;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage-banner {
+      width: 100%;
+      min-height: 68px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(244, 220, 149, 0.34) 0%, transparent 68%),
+        linear-gradient(90deg, var(--burgundy-deep) 0%, var(--burgundy-rich) 50%, var(--burgundy-deep) 100%);
+      border: 1.5px solid var(--gold-champagne);
+      box-shadow: var(--shadow-stage), inset 0 1px 0 rgba(255, 250, 232, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255, 248, 220, 0.14) 50%,
+        transparent 70%
+      );
+      pointer-events: none;
+    }
+
+    .stage-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 4.6vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65), 0 0 20px rgba(244, 220, 149, 0.35);
+      padding-left: 0.28em;
+    }
+
+    .stage-star {
+      color: var(--gold-champagne);
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .floor-nav-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .floor-nav-btn {
+      min-height: 36px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition:
+        transform 0.2s var(--ease-lux),
+        box-shadow 0.2s var(--ease-lux),
+        background 0.2s var(--ease-lux),
+        border-color 0.2s var(--ease-lux);
+    }
+
+    .floor-nav-btn--events {
+      background: linear-gradient(135deg, var(--forest-rich) 0%, var(--forest-deep) 100%);
+      border: 1px solid var(--gold-champagne);
+      color: var(--gold-bright);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .floor-nav-btn--events:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(229, 195, 107, 0.25);
+    }
+
+    .floor-nav-btn--floor2 {
+      background: linear-gradient(135deg, var(--cream-card) 0%, #f3ead4 100%);
+      border: 1px solid var(--gold-warm);
+      color: var(--ink-dark);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .floor-nav-btn--floor2:hover {
+      transform: translateY(-2px);
+      background: var(--cream-card-hover);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(229, 195, 107, 0.3);
+    }
+
+    .floor-nav-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================================
+       SECONDARY VIEWS: EVENTS SCHEDULE & SECOND FLOOR
+       ========================================================================= */
+    .subview-card {
+      background:
+        linear-gradient(180deg, rgba(17, 50, 38, 0.94) 0%, rgba(12, 23, 19, 0.96) 100%);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: var(--radius-xl);
+      padding: 22px 16px 26px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+
+    .subview-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(229, 195, 107, 0.22);
+      margin-bottom: 20px;
+    }
+
+    .back-to-map-btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(252, 247, 236, 0.1);
+      border: 1px solid var(--gold-champagne);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s var(--ease-lux), background 0.2s var(--ease-lux);
+    }
+
+    .back-to-map-btn:hover {
+      transform: translateX(-2px);
+      background: rgba(229, 195, 107, 0.18);
+    }
+
+    .subview-heading {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+
+    .subview-lead {
+      margin: 8px 0 0;
+      color: var(--ink-light-muted);
+      font-size: 0.9rem;
+      max-width: 640px;
+    }
+
+    /* Events schedule days & list */
+    .schedule-days-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .schedule-day-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .schedule-day-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(111, 25, 41, 0.65) 0%, rgba(17, 50, 38, 0.75) 100%);
+      border: 1px solid rgba(229, 195, 107, 0.42);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .schedule-day-star {
+      color: var(--gold-champagne);
+      font-size: 0.95rem;
+    }
+
+    .schedule-day-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 3.6vw, 1.3rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+    }
+
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .schedule-item {
+      background: linear-gradient(175deg, var(--cream-card-hover) 0%, var(--cream-card) 100%);
+      border: 1px solid var(--cream-border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      color: var(--ink-dark);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: minmax(96px, auto) 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .schedule-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+      background: linear-gradient(135deg, var(--forest-deep) 0%, var(--burgundy-rich) 100%);
+      border: 1px solid rgba(229, 195, 107, 0.55);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .schedule-details {
+      min-width: 0;
+    }
+
+    .schedule-activity {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin: 0 0 2px;
+    }
+
+    .schedule-note {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Second Floor games grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .game-card {
+      background: linear-gradient(175deg, var(--cream-card-hover) 0%, var(--cream-card) 100%);
+      border: 1px solid var(--cream-border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      color: var(--ink-dark);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s var(--ease-lux), box-shadow 0.22s var(--ease-lux);
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .game-thumb-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--burgundy-rich) 0%, var(--forest-deep) 100%);
+      border: 1px solid rgba(198, 156, 60, 0.55);
+      color: var(--gold-bright);
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .game-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .game-card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    /* =========================================================================
+       RESTAURANT & GAME DETAIL MODAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 12, 9, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.24s var(--ease-lux);
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, var(--cream-card-hover) 0%, var(--cream-card) 100%);
+      color: var(--ink-dark);
+      border: 2px solid var(--gold-champagne);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      position: relative;
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.26s var(--ease-lux);
+    }
+
+    .modal-backdrop.is-open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(24, 34, 29, 0.08);
+      color: var(--ink-dark);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(111, 25, 41, 0.14);
+      color: var(--burgundy-rich);
+    }
+
+    .modal-logo-box {
+      width: 156px;
+      height: 156px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: linear-gradient(135deg, var(--forest-deep) 0%, var(--burgundy-rich) 100%);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--ink-dark);
+    }
+
+    .modal-body {
+      margin: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .modal-body:empty {
+      display: none;
+    }
+
+    .modal-extra-list {
+      margin: 14px 0 0;
+      padding: 12px 14px 0;
+      border-top: 1px solid rgba(198, 156, 60, 0.35);
+      font-size: 0.82rem;
+      color: var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-extra-list:empty {
+      display: none;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (MOBILE-FIRST -> TABLET -> DESKTOP)
+       ========================================================================= */
+    @media (min-width: 400px) {
+      :root {
+        --sq-size: 82px;
+        --sq-gap: 9px;
+      }
+
+      .sq-fallback-crest {
+        font-size: 1.65rem;
+      }
+
+      .sq-name {
+        font-size: 0.72rem;
+      }
+    }
+
+    @media (min-width: 640px) {
+      :root {
+        --sq-size: 96px;
+        --sq-gap: 11px;
+      }
+
+      .app-shell {
+        padding: 18px 18px 48px;
+      }
+
+      .map-frame {
+        padding: 20px 16px 22px;
+      }
+
+      .venue-arena {
+        gap: 14px;
+      }
+
+      .sq-fallback-crest {
+        font-size: 1.95rem;
+      }
+
+      .sq-name {
+        font-size: 0.8rem;
+      }
+
+      .bottom-stage-zone {
+        gap: 10px;
+      }
+
+      .stage-banner {
+        min-height: 72px;
+        padding: 12px 18px;
+      }
+
+      .floor-nav-btn {
+        min-height: 36px;
+        padding: 7px 11px;
+        font-size: 0.7rem;
+      }
+    }
+
+    @media (min-width: 900px) {
+      :root {
+        --sq-size: 108px;
+        --sq-gap: 12px;
+      }
+
+      .map-frame {
+        padding: 24px 24px 26px;
+      }
+
+      .venue-arena {
+        gap: 20px;
+      }
+
+      .sq-fallback-crest {
+        font-size: 2.2rem;
+      }
+
+      .sq-name {
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fairy-bulb,
+      .view-section,
+      .restaurant-square,
+      .floor-nav-btn,
+      .game-card,
+      .modal-backdrop,
+      .modal-dialog {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Gentle Snow & Starlight Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Delicate Top Fairy Lights -->
+  <div class="fairy-lights-wrap" aria-hidden="true">
+    <div class="fairy-wire">
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="brand-header">
+      <div class="brand-kicker">✦ Seniors 2027 ✦</div>
+      <h1 class="brand-title">Noël <span>Royale</span></h1>
+      <p class="brand-subtitle"></p>
+    </header>
+
+    <!-- =====================================================================
+         VIEW 1: MAIN RESTAURANT MAP
+         ===================================================================== -->
+    <section id="mapView" class="view-section is-active" aria-label="Christmas Restaurant Map">
+      <div class="map-frame">
+        <div class="venue-arena">
+          <!-- Left Column: 13 Stands (B1 to B13) -->
+          <div id="leftColumn" class="side-column" aria-label="Left Stand Row"></div>
+
+          <!-- Extra Stand Column: Right side of Meet Up, positioned 1 step higher -->
+          <div id="extraSideColumn" class="extra-side-column" aria-label="Upper Side Stand"></div>
+
+          <!-- Center Column: Festive Promenade -->
+          <div class="center-column" aria-label="Center Promenade">
+            <div class="center-promenade" aria-hidden="true">
+              <span>Seniors 2027</span>
+              <div class="promenade-line"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: 13 Stands (A1 to A13) -->
+          <div id="rightColumn" class="side-column" aria-label="Right Stand Row"></div>
+        </div>
+
+        <!-- Bottom Section: Full-Width STAGE + Right-Side EVENTS & SECOND FLOOR -->
+        <div class="bottom-stage-zone">
+          <div class="stage-banner" role="region" aria-label="Main Stage">
+            <span class="stage-star" aria-hidden="true">✦</span>
+            <span class="stage-title">STAGE</span>
+            <span class="stage-star" aria-hidden="true">✦</span>
+          </div>
+
+          <nav class="floor-nav-bar" aria-label="Stage and Floor Navigation">
+            <button
+              type="button"
+              id="btnEvents"
+              class="floor-nav-btn floor-nav-btn--events"
+            >
+              <span>🎭</span>
+              <span>EVENTS</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnSecondFloor"
+              class="floor-nav-btn floor-nav-btn--floor2"
+            >
+              <span>SECOND FLOOR</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: EVENTS SCHEDULE SECTION
+         ===================================================================== -->
+    <section id="eventsView" class="view-section" aria-label="Events Schedule">
+      <div class="subview-card">
+        <div class="subview-topbar">
+          <button type="button" class="back-to-map-btn" data-back-to-map>
+            <span>←</span>
+            <span>BACK TO MAP</span>
+          </button>
+        </div>
+
+        <h2 class="subview-heading">🎭 EVENTS SCHEDULE</h2>
+        <p id="eventsSubtitle" class="subview-lead"></p>
+
+        <div id="eventsScheduleContainer" class="schedule-days-wrap" aria-label="Two-Day Stage Schedule"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: SECOND FLOOR GAMES SECTION
+         ===================================================================== -->
+    <section id="secondFloorView" class="view-section" aria-label="Second Floor Games">
+      <div class="subview-card">
+        <div class="subview-topbar">
+          <button type="button" class="back-to-map-btn" data-back-to-map>
+            <span>←</span>
+            <span>BACK TO MAP</span>
+          </button>
+        </div>
+
+        <h2 class="subview-heading">SECOND FLOOR</h2>
+        <p id="secondFloorSubtitle" class="subview-lead"></p>
+
+        <div id="gamesGrid" class="games-grid" aria-label="Second Floor Games"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       RESTAURANT / GAME DETAIL MODAL
+       ========================================================================= -->
+  <div
+    id="infoModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-dialog">
+      <button
+        type="button"
+        id="modalCloseBtn"
+        class="modal-close-btn"
+        aria-label="Close popup"
+      >
+        ×
+      </button>
+      <div id="modalLogoBox" class="modal-logo-box"></div>
+      <h3 id="modalTitle" class="modal-title"></h3>
+      <p id="modalDescription" class="modal-body"></p>
+      <div id="modalExtraList" class="modal-extra-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // ======================================
+    // EDIT STANDS HERE
+    // ======================================
+    // Left row: 13 stands (B1 to B13)
+    // Extra stand (`extra`): Positioned to the right of Meet Up, 1 step higher
+    // Right row: 13 stands (A1 to A13)
+    const restaurants = {
+      extra: { name: "SuperKids Animation", logo: "extra.png" },
+      left: [
+        { name: "Meet Up", logo: "B1.jpg" },
+        { name: "Golden Bites", logo: "B2.jpg" },
+        { name: "Dar El Rayess", logo: "B3.jpg" },
+        { name: "NYC Pizzeria", logo: "B4.png" },
+        { name: "Tasty Dawgs", logo: "B5.jpeg" },
+        { name: "Infinite Strength Academy", logo: "B8.png" },
+        { name: "Byblos Bank", logo: "B7.jpg" },
+        { name: "Socking Clumsy", logo: "B6.jpg" },
+        { name: "Macuizen", logo: "B9.jpg" },
+        { name: "Snuzzy", logo: "B10.jpg" },
+        { name: "Demian Roastery", logo: "B11.jpeg" },
+        { name: "Seniors 2027", logo: "promo.jpeg" },
+        { name: "Seniors 2027", logo: "promo.jpeg" }
+      ],
+      right: [
+        { name: "Panic Zone", logo: "A13.jpg" },
+        { name: "PinkBerry", logo: "A12.jpg" },
+        { name: "Dutch House", logo: "A11.jpg" },
+        { name: "GBB", logo: "A8.jpg" },
+        { name: "Loaded", logo: "A9.jpeg" },
+        { name: "Hooray", logo: "A10.jpg" },
+        { name: "Inkbee", logo: "A7.jpg" },
+        { name: "Leandra", logo: "A6.jpeg" },
+        { name: "The Sun Knot", logo: "A5.jpeg" },
+        { name: "Une Petite Idee", logo: "A4.jpg" },
+        { name: "Steele", logo: "A3.jpg" },
+        { name: "Beauty2ss", logo: "A2.jpg" },
+        { name: "Seniors 2027", logo: "promo.jpeg" }
+      ]
+    };
+
+    // ======================================
+    // EDIT EVENTS SCHEDULE HERE (2 DAYS)
+    // ======================================
+    // Add, remove, rename, or reorder stage performances and schedule times for each day below.
+    const eventsSchedule = [
+      {
+        day: "Saturday, December 12, 2026",
+        events: [
+          {
+            time: "12:00 pm",
+            activity: "Opening",
+            note: ""
+          },
+          {
+            time: "7:30 pm",
+            activity: "Parade",
+            note: ""
+          },
+          {
+            time: "8:30 - 9:30 pm",
+            activity: "Toufic Tannoury",
+            note: ""
+          },
+          {
+            time: "9:30 - 10:30 pm",
+            activity: "DJ",
+            note: ""
+          },
+          {
+            time: "10:30 - 11:30 pm",
+            activity: "Seniors Band",
+            note: ""
+          },
+          {
+            time: "12:00 am",
+            activity: "Closing",
+            note: ""
+          }
+        ]
+      },
+      {
+        day: "Sunday, December 13, 2026",
+        events: [
+          {
+            time: "11:00 am",
+            activity: "Opening",
+            note: ""
+          },
+          {
+            time: "12:00 pm",
+            activity: "Kids Animation (joyful.eventss)",
+            note: ""
+          },
+          {
+            time: "3:00 pm",
+            activity: "SGA MMA & Calisthenics Show",
+            note: ""
+          },
+          {
+            time: "3:30 pm",
+            activity: "Tombola",
+            note: ""
+          },
+          {
+            time: "5:00 pm",
+            activity: "Closing",
+            note: ""
+          }
+        ]
+      }
+    ];
+
+    // ======================================
+    // EDIT SECOND FLOOR GAMES HERE
+    // ======================================
+    // Add, remove, rename, or reorder Second Floor games below.
+    // `image` is optional; if missing or not found locally, an emblem fallback displays cleanly.
+    const secondFloorGames = [
+      {
+        name: "Inflatable Game 1",
+        image: "",
+        description: ""
+      },
+      {
+        name: "Inflatable Game 2",
+        image: "",
+        description: ""
+      },
+      {
+        name: "Inflatable Game 3",
+        image: "",
+        description: ""
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION LOGIC (SAFE RENDERING, NAVIGATION, MODAL & SNOW CANVAS)
+    // =========================================================================
+    (function initApp() {
+      const leftColEl = document.getElementById("leftColumn");
+      const extraSideColEl = document.getElementById("extraSideColumn");
+      const rightColEl = document.getElementById("rightColumn");
+      const eventsContainerEl = document.getElementById("eventsScheduleContainer");
+      const gamesGridEl = document.getElementById("gamesGrid");
+
+      const mapViewEl = document.getElementById("mapView");
+      const eventsViewEl = document.getElementById("eventsView");
+      const secondFloorViewEl = document.getElementById("secondFloorView");
+
+      const btnEventsEl = document.getElementById("btnEvents");
+      const btnSecondFloorEl = document.getElementById("btnSecondFloor");
+      const backButtons = document.querySelectorAll("[data-back-to-map]");
+
+      const modalEl = document.getElementById("infoModal");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+      const modalLogoBox = document.getElementById("modalLogoBox");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalDescription = document.getElementById("modalDescription");
+      const modalExtraList = document.getElementById("modalExtraList");
+
+      const eventsSubEl = document.getElementById("eventsSubtitle");
+      const secondFloorSubEl = document.getElementById("secondFloorSubtitle");
+
+      let lastFocusedElement = null;
+
+      /**
+       * Generates a compact 1-3 character monogram fallback from a name.
+       */
+      function makeMonogram(labelText) {
+        const cleaned = String(labelText || "").trim();
+        if (!cleaned) return "★";
+        if (cleaned.length <= 3 && !cleaned.includes(" ")) {
+          return cleaned.toUpperCase();
+        }
+        const parts = cleaned.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return cleaned.slice(0, 2).toUpperCase();
+      }
+
+      /**
+       * Creates an image element with a graceful monogram fallback when unavailable.
+       */
+      function createLogoElement(srcPath, altText, fallbackClassName) {
+        const fallback = document.createElement("div");
+        fallback.className = fallbackClassName;
+        fallback.textContent = makeMonogram(altText);
+
+        const trimmedSrc = srcPath ? String(srcPath).trim() : "";
+        if (!trimmedSrc) {
+          return fallback;
+        }
+
+        const img = document.createElement("img");
+        img.src = trimmedSrc;
+        img.alt = altText || "Logo";
+        img.className = "sq-logo-img";
+        img.loading = "lazy";
+
+        img.addEventListener(
+          "error",
+          () => {
+            if (img.parentNode) {
+              img.parentNode.replaceChild(fallback, img);
+            }
+          },
+          { once: true }
+        );
+
+        return img;
+      }
+
+      /**
+       * Creates a stand slot with a full-square logo and the name directly underneath.
+       */
+      function createRestaurantSquare(item) {
+        const nameText = item && item.name ? String(item.name) : "Stand";
+        const logoPath = item && item.logo ? String(item.logo) : "";
+
+        const slotWrapper = document.createElement("div");
+        slotWrapper.className = "restaurant-slot";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "restaurant-square";
+        btn.setAttribute("aria-label", nameText);
+
+        const logoSlot = document.createElement("div");
+        logoSlot.className = "sq-logo-slot";
+        logoSlot.appendChild(createLogoElement(logoPath, nameText, "sq-fallback-crest"));
+
+        const labelEl = document.createElement("span");
+        labelEl.className = "sq-name";
+        labelEl.textContent = nameText;
+
+        btn.appendChild(logoSlot);
+        slotWrapper.appendChild(btn);
+        slotWrapper.appendChild(labelEl);
+
+        btn.addEventListener("click", (evt) => {
+          openDetailModal({
+            title: nameText,
+            logo: logoPath,
+            description: "",
+            extraLines: []
+          }, evt.currentTarget);
+        });
+
+        return slotWrapper;
+      }
+
+      /**
+       * Populates the left row (13: B1-B13), the extra upper stand next to Meet Up, and right row (13: A1-A13).
+       */
+      function renderRestaurantMap() {
+        leftColEl.innerHTML = "";
+        extraSideColEl.innerHTML = "";
+        rightColEl.innerHTML = "";
+
+        const leftList = Array.isArray(restaurants.left) ? restaurants.left : [];
+        const rightList = Array.isArray(restaurants.right) ? restaurants.right : [];
+
+        leftList.forEach((item) => {
+          leftColEl.appendChild(createRestaurantSquare(item));
+        });
+
+        if (restaurants.extra) {
+          extraSideColEl.appendChild(createRestaurantSquare(restaurants.extra));
+        }
+
+        rightList.forEach((item) => {
+          rightColEl.appendChild(createRestaurantSquare(item));
+        });
+      }
+
+      /**
+       * Populates Two-Day Events Schedule sections from `eventsSchedule`.
+       */
+      function renderEventsSchedule() {
+        eventsContainerEl.innerHTML = "";
+        eventsSubEl.textContent =
+          "Two-day stage lineup for Saturday, December 12 and Sunday, December 13, 2026.";
+
+        const days = Array.isArray(eventsSchedule) ? eventsSchedule : [];
+        days.forEach((dayGroup) => {
+          const dayTitleText = dayGroup && dayGroup.day ? String(dayGroup.day) : "Day Schedule";
+          const dayEvents = Array.isArray(dayGroup && dayGroup.events) ? dayGroup.events : [];
+
+          const daySection = document.createElement("div");
+          daySection.className = "schedule-day-section";
+
+          const dayHeader = document.createElement("div");
+          dayHeader.className = "schedule-day-header";
+
+          const starSpan = document.createElement("span");
+          starSpan.className = "schedule-day-star";
+          starSpan.setAttribute("aria-hidden", "true");
+          starSpan.textContent = "✦";
+
+          const dayHeading = document.createElement("h3");
+          dayHeading.className = "schedule-day-title";
+          dayHeading.textContent = dayTitleText;
+
+          dayHeader.appendChild(starSpan);
+          dayHeader.appendChild(dayHeading);
+
+          const listEl = document.createElement("div");
+          listEl.className = "schedule-list";
+
+          dayEvents.forEach((slot) => {
+            const timeText = slot && slot.time ? String(slot.time) : "";
+            const activityText = slot && slot.activity ? String(slot.activity) : "Event";
+            const noteText = slot && slot.note ? String(slot.note) : "";
+
+            const row = document.createElement("div");
+            row.className = "schedule-item";
+
+            const timeBadge = document.createElement("div");
+            timeBadge.className = "schedule-time";
+            timeBadge.textContent = timeText;
+
+            const details = document.createElement("div");
+            details.className = "schedule-details";
+
+            const titleEl = document.createElement("h4");
+            titleEl.className = "schedule-activity";
+            titleEl.textContent = activityText;
+
+            details.appendChild(titleEl);
+
+            if (noteText) {
+              const noteEl = document.createElement("p");
+              noteEl.className = "schedule-note";
+              noteEl.textContent = noteText;
+              details.appendChild(noteEl);
+            }
+
+            row.appendChild(timeBadge);
+            row.appendChild(details);
+            listEl.appendChild(row);
+          });
+
+          daySection.appendChild(dayHeader);
+          daySection.appendChild(listEl);
+          eventsContainerEl.appendChild(daySection);
+        });
+      }
+
+      /**
+       * Populates Second Floor game cards from `secondFloorGames`.
+       */
+      function renderSecondFloorGames() {
+        gamesGridEl.innerHTML = "";
+        secondFloorSubEl.textContent =
+          "";
+
+        const gamesList = Array.isArray(secondFloorGames) ? secondFloorGames : [];
+        gamesList.forEach((game) => {
+          const gameName = game && game.name ? String(game.name) : "Game";
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "game-card";
+          card.setAttribute("aria-label", gameName);
+
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "game-thumb-wrap";
+
+          const fallbackSpan = document.createElement("span");
+          fallbackSpan.textContent = makeMonogram(gameName);
+
+          if (game && game.image && String(game.image).trim()) {
+            const img = document.createElement("img");
+            img.src = String(game.image).trim();
+            img.alt = gameName;
+            img.className = "game-thumb-img";
+            img.loading = "lazy";
+            img.addEventListener("error", () => {
+              if (img.parentNode) {
+                img.parentNode.replaceChild(fallbackSpan, img);
+              }
+            }, { once: true });
+            thumbWrap.appendChild(img);
+          } else {
+            thumbWrap.appendChild(fallbackSpan);
+          }
+
+          const titleEl = document.createElement("span");
+          titleEl.className = "game-card-title";
+          titleEl.textContent = gameName;
+
+          card.appendChild(thumbWrap);
+          card.appendChild(titleEl);
+
+          card.addEventListener("click", (evt) => {
+            openDetailModal({
+              title: gameName,
+              logo: game && game.image ? game.image : "",
+              description:
+                game && game.description
+                  ? String(game.description)
+                  : "Second Floor Holiday Game",
+              extraLines: [
+                "Floor: Second Floor",
+                game && game.image ? `Image path: ${game.image}` : ""
+              ].filter(Boolean)
+            }, evt.currentTarget);
+          });
+
+          gamesGridEl.appendChild(card);
+        });
+      }
+
+      /**
+       * Smoothly switches between `map`, `events`, and `secondfloor` views.
+       */
+      function switchView(viewName) {
+        const allViews = [mapViewEl, eventsViewEl, secondFloorViewEl];
+        const targetView =
+          viewName === "events"
+            ? eventsViewEl
+            : viewName === "secondfloor"
+              ? secondFloorViewEl
+              : mapViewEl;
+
+        allViews.forEach((view) => {
+          if (view !== targetView) {
+            view.classList.remove("is-active");
+          }
+        });
+
+        targetView.classList.add("is-active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /**
+       * Opens the reusable detail popup for any tapped stand or game.
+       */
+      function openDetailModal(data, triggerEl) {
+        lastFocusedElement = triggerEl || document.activeElement;
+
+        modalLogoBox.innerHTML = "";
+        const logoNode = createLogoElement(data.logo, data.title, "modal-logo-fallback");
+        modalLogoBox.appendChild(logoNode);
+
+        modalTitle.textContent = data.title || "";
+        modalDescription.textContent = data.description || "";
+
+        modalExtraList.innerHTML = "";
+        if (Array.isArray(data.extraLines)) {
+          data.extraLines.forEach((line) => {
+            const p = document.createElement("div");
+            p.textContent = line;
+            modalExtraList.appendChild(p);
+          });
+        }
+
+        modalEl.classList.add("is-open");
+        modalCloseBtn.focus();
+      }
+
+      /**
+       * Closes the detail popup and restores focus.
+       */
+      function closeDetailModal() {
+        modalEl.classList.remove("is-open");
+        if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+          lastFocusedElement.focus();
+          lastFocusedElement = null;
+        }
+      }
+
+      /**
+       * Subtle snow & starlight canvas animation with resize support.
+       */
+      function initSnowCanvas() {
+        const canvas = document.getElementById("snowCanvas");
+        if (!canvas || typeof canvas.getContext !== "function") return;
+
+        const prefersReduced =
+          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReduced) return;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const count = width < 600 ? 28 : 48;
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.1 + Math.random() * 2.2,
+            vy: 0.35 + Math.random() * 0.75,
+            vx: -0.25 + Math.random() * 0.5,
+            alpha: 0.25 + Math.random() * 0.5
+          }));
+        }
+
+        function tick() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < flakes.length; i += 1) {
+            const f = flakes[i];
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.y * 0.015 + i) * 0.18;
+
+            if (f.y > height + 8) {
+              f.y = -8;
+              f.x = Math.random() * width;
+            }
+            if (f.x < -8) f.x = width + 8;
+            if (f.x > width + 8) f.x = -8;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(252, 247, 236, ${f.alpha})`;
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+        requestAnimationFrame(tick);
+      }
+
+      // Event Bindings
+      btnEventsEl.addEventListener("click", () => switchView("events"));
+      btnSecondFloorEl.addEventListener("click", () => switchView("secondfloor"));
+      backButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchView("map"));
+      });
+
+      modalCloseBtn.addEventListener("click", closeDetailModal);
+      modalEl.addEventListener("click", (evt) => {
+        if (evt.target === modalEl) {
+          closeDetailModal();
+        }
+      });
+
+      document.addEventListener("keydown", (evt) => {
+        if (evt.key === "Escape" && modalEl.classList.contains("is-open")) {
+          closeDetailModal();
+        }
+      });
+
+      // Initial Render
+      renderRestaurantMap();
+      renderEventsSchedule();
+      renderSecondFloorGames();
+      initSnowCanvas();
+    })();
+  </script>
+</body>
+</html>
