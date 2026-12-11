@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Noël Royale — Christmas Map</title>
+  <title>Christmas Map</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -45,7 +45,7 @@
       --radius-xl: 26px;
       --sq-radius: 14px;
 
-      /* Mobile-first square dimensions (fits 1 left + extra stand + center aisle + 1 right cleanly) */
+      /* Original square dimensions (fits 1 left + extra stand + center aisle + 1 right cleanly) */
       --sq-size: 72px;
       --sq-gap: 8px;
       /* 1 vertical step = square height + label (~16px) + vertical gap */
@@ -351,10 +351,56 @@
       flex-direction: column;
       align-items: center;
       justify-content: stretch;
-      height: 100%;
-      min-height: 100%;
-      padding: 4px 2px;
+      align-self: stretch;
+      margin-top: calc(-1 * var(--sq-step));
+      padding: 0 2px;
       position: relative;
+      min-width: 0;
+    }
+
+    /* Horizontal architectural rectangle directly next to SuperKids Animation, ending before Panic Zone */
+    .upper-arch-rect {
+      width: 100%;
+      height: var(--sq-size);
+      min-height: var(--sq-size);
+      margin-bottom: calc(var(--sq-step) - var(--sq-size));
+      border-radius: var(--sq-radius);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(244, 220, 149, 0.24) 0%, transparent 72%),
+        linear-gradient(135deg, rgba(24, 70, 53, 0.92) 0%, rgba(17, 50, 38, 0.96) 55%, rgba(67, 16, 26, 0.88) 100%);
+      border: 1.5px solid var(--gold-champagne);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 250, 232, 0.28);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .upper-arch-rect-label {
+      font-family: var(--font-display);
+      font-size: clamp(0.65rem, 2.4vw, 0.95rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      user-select: none;
+    }
+
+    .upper-arch-rect::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: calc(var(--sq-radius) - 4px);
+      border: 1px solid rgba(244, 220, 149, 0.26);
+      pointer-events: none;
     }
 
     .center-promenade {
@@ -480,7 +526,7 @@
     }
 
     /* =========================================================================
-       BOTTOM SECTION: FULL-WIDTH STAGE + RIGHT-SIDE EVENTS & SECOND FLOOR
+       BOTTOM SECTION: LEFT MINI STANDS + COMPACT STAGE + RIGHT FLOOR2/WC + EVENTS
        ========================================================================= */
     .bottom-stage-zone {
       position: relative;
@@ -488,12 +534,89 @@
       margin-top: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .stage-row-wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(84px, auto) 1fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+    }
+
+    .stage-left-stands {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: stretch;
+    }
+
+    .stage-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .stage-wc-box {
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(17, 50, 38, 0.92) 0%, rgba(12, 23, 19, 0.96) 100%);
+      border: 1px solid var(--gold-dim);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+      color: var(--gold-champagne);
+      font-family: var(--font-body);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      user-select: none;
+    }
+
+    .mini-stage-stand {
+      min-height: 26px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: linear-gradient(175deg, var(--cream-card-hover) 0%, var(--cream-card) 100%);
+      border: 1px solid var(--cream-border);
+      box-shadow: 0 4px 10px rgba(7, 16, 12, 0.28);
+      color: var(--ink-dark);
+      font-family: var(--font-body);
+      font-size: 0.625rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition:
+        transform 0.2s var(--ease-lux),
+        box-shadow 0.2s var(--ease-lux),
+        border-color 0.2s var(--ease-lux);
+    }
+
+    .mini-stage-stand:hover {
+      transform: translateY(-1px) scale(1.02);
+      border-color: var(--gold-champagne);
+      box-shadow: 0 7px 14px rgba(7, 16, 12, 0.36), 0 0 10px rgba(229, 195, 107, 0.25);
+    }
+
+    .mini-stage-stand:active {
+      transform: scale(0.97);
     }
 
     .stage-banner {
       width: 100%;
-      min-height: 68px;
+      min-height: 86px;
       border-radius: var(--radius-lg);
       background:
         radial-gradient(ellipse at 50% 0%, rgba(244, 220, 149, 0.34) 0%, transparent 68%),
@@ -503,10 +626,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 12px 18px;
+      gap: 6px;
+      padding: 10px 8px;
       position: relative;
       overflow: hidden;
+      min-width: 0;
     }
 
     .stage-banner::after {
@@ -524,19 +648,21 @@
 
     .stage-title {
       font-family: var(--font-display);
-      font-size: clamp(1.35rem, 4.6vw, 2rem);
+      font-size: clamp(0.92rem, 3.3vw, 1.65rem);
       font-weight: 700;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--gold-bright);
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65), 0 0 20px rgba(244, 220, 149, 0.35);
-      padding-left: 0.28em;
+      padding-left: 0.2em;
+      white-space: nowrap;
     }
 
     .stage-star {
       color: var(--gold-champagne);
-      font-size: 1rem;
+      font-size: 0.85rem;
       opacity: 0.9;
+      flex-shrink: 0;
     }
 
     .floor-nav-bar {
@@ -548,16 +674,16 @@
 
     .floor-nav-btn {
       min-height: 36px;
-      padding: 7px 11px;
+      padding: 7px 9px;
       border-radius: var(--radius-sm);
-      font-size: 0.6875rem;
+      font-size: 0.625rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
       transition:
         transform 0.2s var(--ease-lux),
@@ -977,9 +1103,32 @@
         gap: 10px;
       }
 
+      .stage-row-wrap {
+        grid-template-columns: minmax(128px, auto) 1fr auto;
+        gap: 14px;
+      }
+
+      .stage-wc-box {
+        min-height: 32px;
+        padding: 5px 12px;
+        font-size: 0.75rem;
+      }
+
+      .mini-stage-stand {
+        min-height: 30px;
+        padding: 5px 11px;
+        font-size: 0.72rem;
+      }
+
       .stage-banner {
-        min-height: 72px;
-        padding: 12px 18px;
+        min-height: 98px;
+        gap: 10px;
+        padding: 11px 16px;
+      }
+
+      .stage-title {
+        letter-spacing: 0.24em;
+        padding-left: 0.24em;
       }
 
       .floor-nav-btn {
@@ -1001,6 +1150,27 @@
 
       .venue-arena {
         gap: 20px;
+      }
+
+      .stage-row-wrap {
+        grid-template-columns: minmax(144px, auto) 1fr auto;
+        gap: 20px;
+      }
+
+      .stage-wc-box {
+        min-height: 34px;
+        padding: 6px 14px;
+        font-size: 0.8rem;
+      }
+
+      .mini-stage-stand {
+        min-height: 32px;
+        padding: 6px 14px;
+        font-size: 0.78rem;
+      }
+
+      .stage-banner {
+        min-height: 106px;
       }
 
       .sq-fallback-crest {
@@ -1050,7 +1220,7 @@
     <!-- Top Header -->
     <header class="brand-header">
       <div class="brand-kicker">✦ Seniors 2027 ✦</div>
-      <h1 class="brand-title">Noël <span>Royale</span></h1>
+      <h1 class="brand-title">Marché de<span> Noël</span></h1>
       <p class="brand-subtitle"></p>
     </header>
 
@@ -1066,8 +1236,12 @@
           <!-- Extra Stand Column: Right side of Meet Up, positioned 1 step higher -->
           <div id="extraSideColumn" class="extra-side-column" aria-label="Upper Side Stand"></div>
 
-          <!-- Center Column: Festive Promenade -->
+          <!-- Center Column: Upper Architectural Rectangle + Festive Promenade -->
           <div class="center-column" aria-label="Center Promenade">
+            <!-- Horizontal rectangle directly next to the extra stand, ending before Panic Zone -->
+            <div class="upper-arch-rect" role="region" aria-label="Kids Activities">
+              <span class="upper-arch-rect-label">Kids Activities</span>
+            </div>
             <div class="center-promenade" aria-hidden="true">
               <span>Seniors 2027</span>
               <div class="promenade-line"></div>
@@ -1078,15 +1252,31 @@
           <div id="rightColumn" class="side-column" aria-label="Right Stand Row"></div>
         </div>
 
-        <!-- Bottom Section: Full-Width STAGE + Right-Side EVENTS & SECOND FLOOR -->
+        <!-- Bottom Section: Left Mini Stands + Compact STAGE + Right SECOND FLOOR & WC -->
         <div class="bottom-stage-zone">
-          <div class="stage-banner" role="region" aria-label="Main Stage">
-            <span class="stage-star" aria-hidden="true">✦</span>
-            <span class="stage-title">STAGE</span>
-            <span class="stage-star" aria-hidden="true">✦</span>
+          <div class="stage-row-wrap">
+            <div id="stageLeftStands" class="stage-left-stands" aria-label="Left Stage Game Stands"></div>
+
+            <div class="stage-banner" role="region" aria-label="Main Stage">
+              <span class="stage-star" aria-hidden="true">✦</span>
+              <span class="stage-title">STAGE</span>
+              <span class="stage-star" aria-hidden="true">✦</span>
+            </div>
+
+            <div class="stage-right-stack" aria-label="Right Stage Facilities">
+              <button
+                type="button"
+                id="btnSecondFloor"
+                class="floor-nav-btn floor-nav-btn--floor2"
+              >
+                <span>SECOND FLOOR</span>
+              </button>
+
+              <div class="stage-wc-box" aria-label="Restrooms WC">WC</div>
+            </div>
           </div>
 
-          <nav class="floor-nav-bar" aria-label="Stage and Floor Navigation">
+          <nav class="floor-nav-bar" aria-label="Stage Schedule Navigation">
             <button
               type="button"
               id="btnEvents"
@@ -1094,14 +1284,6 @@
             >
               <span>🎭</span>
               <span>EVENTS</span>
-            </button>
-
-            <button
-              type="button"
-              id="btnSecondFloor"
-              class="floor-nav-btn floor-nav-btn--floor2"
-            >
-              <span>SECOND FLOOR</span>
             </button>
           </nav>
         </div>
@@ -1182,6 +1364,11 @@
     // Right row: 13 stands (A1 to A13)
     const restaurants = {
       extra: { name: "SuperKids Animation", logo: "extra.png" },
+      stageLeft: [
+        { name: "Darts", logo: "" },
+        { name: "BabyFoot", logo: "" },
+        { name: "Boxing machine", logo: "" }
+      ],
       left: [
         { name: "Meet Up", logo: "B1.jpg" },
         { name: "Golden Bites", logo: "B2.jpg" },
@@ -1194,23 +1381,23 @@
         { name: "Macuizen", logo: "B9.jpg" },
         { name: "Snuzzy", logo: "B10.jpg" },
         { name: "Demian Roastery", logo: "B11.jpeg" },
-        { name: "Seniors 2027", logo: "promo.jpeg" },
-        { name: "Seniors 2027", logo: "promo.jpeg" }
+        { name: "Seniors 2027", logo: "promo (2).jpeg" },
+        { name: "Seniors 2027", logo: "promo (2).jpeg" }
       ],
       right: [
         { name: "Panic Zone", logo: "A13.jpg" },
         { name: "PinkBerry", logo: "A12.jpg" },
         { name: "Dutch House", logo: "A11.jpg" },
         { name: "GBB", logo: "A8.jpg" },
-        { name: "Loaded", logo: "A9.jpeg" },
+        { name: "Loaded Chips", logo: "A9.jpeg" },
         { name: "Hooray", logo: "A10.jpg" },
         { name: "Inkbee", logo: "A7.jpg" },
-        { name: "Leandra", logo: "A6.jpeg" },
-        { name: "The Sun Knot", logo: "A5.jpeg" },
-        { name: "Une Petite Idee", logo: "A4.jpg" },
-        { name: "Steele", logo: "A3.jpg" },
+        { name: "Un savon d'espoir", logo: "A6.jpeg" },
+        { name: "The Sun Knot", logo: "A5 (1).jpeg" },
+        { name: "Une P'tite Idee", logo: "A4.jpg" },
+        { name: "Steelé", logo: "A3.jpg" },
         { name: "Beauty2ss", logo: "A2.jpg" },
-        { name: "Seniors 2027", logo: "promo.jpeg" }
+        { name: "Seniors 2027", logo: "promo (2).jpeg" }
       ]
     };
 
@@ -1316,6 +1503,7 @@
       const leftColEl = document.getElementById("leftColumn");
       const extraSideColEl = document.getElementById("extraSideColumn");
       const rightColEl = document.getElementById("rightColumn");
+      const stageLeftStandsEl = document.getElementById("stageLeftStands");
       const eventsContainerEl = document.getElementById("eventsScheduleContainer");
       const gamesGridEl = document.getElementById("gamesGrid");
 
@@ -1415,48 +1603,96 @@
         slotWrapper.appendChild(labelEl);
 
         btn.addEventListener("click", (evt) => {
-          openDetailModal({
-            title: nameText,
-            logo: logoPath,
-            description: "",
-            extraLines: []
-          }, evt.currentTarget);
+          openDetailModal(
+            {
+              title: nameText,
+              logo: logoPath,
+              description: "",
+              extraLines: []
+            },
+            evt.currentTarget
+          );
         });
 
         return slotWrapper;
       }
 
       /**
-       * Populates the left row (13: B1-B13), the extra upper stand next to Meet Up, and right row (13: A1-A13).
+       * Creates a compact mini-stand button positioned on the left side of the stage.
+       */
+      function createMiniStageStand(item) {
+        const nameText = item && item.name ? String(item.name) : "Stand";
+        const logoPath = item && item.logo ? String(item.logo) : "";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-stage-stand";
+        btn.setAttribute("aria-label", nameText);
+        btn.textContent = nameText;
+
+        btn.addEventListener("click", (evt) => {
+          openDetailModal(
+            {
+              title: nameText,
+              logo: logoPath,
+              description: "Stage-Side Game Stand",
+              extraLines: []
+            },
+            evt.currentTarget
+          );
+        });
+
+        return btn;
+      }
+
+      /**
+       * Populates the left row (13: B1-B13), the extra upper stand next to Meet Up, right row (13: A1-A13),
+       * and the three smaller stands on the left side of the stage.
        */
       function renderRestaurantMap() {
+        if (!leftColEl || !rightColEl) return;
         leftColEl.innerHTML = "";
-        extraSideColEl.innerHTML = "";
+        if (extraSideColEl) {
+          extraSideColEl.innerHTML = "";
+        }
         rightColEl.innerHTML = "";
+        if (stageLeftStandsEl) {
+          stageLeftStandsEl.innerHTML = "";
+        }
 
         const leftList = Array.isArray(restaurants.left) ? restaurants.left : [];
         const rightList = Array.isArray(restaurants.right) ? restaurants.right : [];
+        const stageLeftList = Array.isArray(restaurants.stageLeft) ? restaurants.stageLeft : [];
 
         leftList.forEach((item) => {
           leftColEl.appendChild(createRestaurantSquare(item));
         });
 
-        if (restaurants.extra) {
+        if (restaurants.extra && extraSideColEl) {
           extraSideColEl.appendChild(createRestaurantSquare(restaurants.extra));
         }
 
         rightList.forEach((item) => {
           rightColEl.appendChild(createRestaurantSquare(item));
         });
+
+        if (stageLeftStandsEl) {
+          stageLeftList.forEach((item) => {
+            stageLeftStandsEl.appendChild(createMiniStageStand(item));
+          });
+        }
       }
 
       /**
        * Populates Two-Day Events Schedule sections from `eventsSchedule`.
        */
       function renderEventsSchedule() {
+        if (!eventsContainerEl) return;
         eventsContainerEl.innerHTML = "";
-        eventsSubEl.textContent =
-          "Two-day stage lineup for Saturday, December 12 and Sunday, December 13, 2026.";
+        if (eventsSubEl) {
+          eventsSubEl.textContent =
+            "Two-day stage lineup for Saturday, December 12 and Sunday, December 13, 2026.";
+        }
 
         const days = Array.isArray(eventsSchedule) ? eventsSchedule : [];
         days.forEach((dayGroup) => {
@@ -1527,9 +1763,11 @@
        * Populates Second Floor game cards from `secondFloorGames`.
        */
       function renderSecondFloorGames() {
+        if (!gamesGridEl) return;
         gamesGridEl.innerHTML = "";
-        secondFloorSubEl.textContent =
-          "";
+        if (secondFloorSubEl) {
+          secondFloorSubEl.textContent = "";
+        }
 
         const gamesList = Array.isArray(secondFloorGames) ? secondFloorGames : [];
         gamesList.forEach((game) => {
@@ -1551,11 +1789,15 @@
             img.alt = gameName;
             img.className = "game-thumb-img";
             img.loading = "lazy";
-            img.addEventListener("error", () => {
-              if (img.parentNode) {
-                img.parentNode.replaceChild(fallbackSpan, img);
-              }
-            }, { once: true });
+            img.addEventListener(
+              "error",
+              () => {
+                if (img.parentNode) {
+                  img.parentNode.replaceChild(fallbackSpan, img);
+                }
+              },
+              { once: true }
+            );
             thumbWrap.appendChild(img);
           } else {
             thumbWrap.appendChild(fallbackSpan);
@@ -1569,18 +1811,21 @@
           card.appendChild(titleEl);
 
           card.addEventListener("click", (evt) => {
-            openDetailModal({
-              title: gameName,
-              logo: game && game.image ? game.image : "",
-              description:
-                game && game.description
-                  ? String(game.description)
-                  : "Second Floor Holiday Game",
-              extraLines: [
-                "Floor: Second Floor",
-                game && game.image ? `Image path: ${game.image}` : ""
-              ].filter(Boolean)
-            }, evt.currentTarget);
+            openDetailModal(
+              {
+                title: gameName,
+                logo: game && game.image ? game.image : "",
+                description:
+                  game && game.description
+                    ? String(game.description)
+                    : "Second Floor Holiday Game",
+                extraLines: [
+                  "Floor: Second Floor",
+                  game && game.image ? `Image path: ${game.image}` : ""
+                ].filter(Boolean)
+              },
+              evt.currentTarget
+            );
           });
 
           gamesGridEl.appendChild(card);
@@ -1600,12 +1845,14 @@
               : mapViewEl;
 
         allViews.forEach((view) => {
-          if (view !== targetView) {
+          if (view && view !== targetView) {
             view.classList.remove("is-active");
           }
         });
 
-        targetView.classList.add("is-active");
+        if (targetView) {
+          targetView.classList.add("is-active");
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -1613,32 +1860,44 @@
        * Opens the reusable detail popup for any tapped stand or game.
        */
       function openDetailModal(data, triggerEl) {
+        if (!modalEl) return;
         lastFocusedElement = triggerEl || document.activeElement;
 
-        modalLogoBox.innerHTML = "";
-        const logoNode = createLogoElement(data.logo, data.title, "modal-logo-fallback");
-        modalLogoBox.appendChild(logoNode);
+        if (modalLogoBox) {
+          modalLogoBox.innerHTML = "";
+          const logoNode = createLogoElement(data.logo, data.title, "modal-logo-fallback");
+          modalLogoBox.appendChild(logoNode);
+        }
 
-        modalTitle.textContent = data.title || "";
-        modalDescription.textContent = data.description || "";
+        if (modalTitle) {
+          modalTitle.textContent = data.title || "";
+        }
+        if (modalDescription) {
+          modalDescription.textContent = data.description || "";
+        }
 
-        modalExtraList.innerHTML = "";
-        if (Array.isArray(data.extraLines)) {
-          data.extraLines.forEach((line) => {
-            const p = document.createElement("div");
-            p.textContent = line;
-            modalExtraList.appendChild(p);
-          });
+        if (modalExtraList) {
+          modalExtraList.innerHTML = "";
+          if (Array.isArray(data.extraLines)) {
+            data.extraLines.forEach((line) => {
+              const p = document.createElement("div");
+              p.textContent = line;
+              modalExtraList.appendChild(p);
+            });
+          }
         }
 
         modalEl.classList.add("is-open");
-        modalCloseBtn.focus();
+        if (modalCloseBtn) {
+          modalCloseBtn.focus();
+        }
       }
 
       /**
        * Closes the detail popup and restores focus.
        */
       function closeDetailModal() {
+        if (!modalEl) return;
         modalEl.classList.remove("is-open");
         if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
           lastFocusedElement.focus();
